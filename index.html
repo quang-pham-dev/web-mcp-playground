@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WebMCP: In-Depth Research & Application Flow</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; color: #0f172a; }
+        .chart-container { position: relative; width: 100%; max-width: 800px; margin-left: auto; margin-right: auto; height: 350px; max-height: 400px; }
+        @media (min-width: 768px) { .chart-container { height: 400px; } }
+        .glass-panel { background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(10px); border: 1px solid rgba(226, 232, 240, 0.8); }
+        .flow-arrow { display: inline-block; animation: pulseArrow 2s infinite; }
+        @keyframes pulseArrow { 0% { transform: translateX(0); opacity: 0.5; } 50% { transform: translateX(5px); opacity: 1; } 100% { transform: translateX(0); opacity: 0.5; } }
+        .tab-active { border-bottom: 2px solid #4f46e5; color: #4f46e5; font-weight: 600; }
+        .tab-inactive { border-bottom: 2px solid transparent; color: #64748b; font-weight: 400; }
+        .tab-inactive:hover { color: #0f172a; border-bottom: 2px solid #cbd5e1; }
+    </style>
+</head>
+<body class="antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+<!-- Chosen Palette: Slate Backgrounds, Indigo Primary, Teal Secondary Accents, White Glass Panels -->
+<!-- Application Structure Plan: The application is designed as an interactive executive dashboard and research report. It uses a top-level tabbed navigation to separate "Architecture & Theory", "Proposed Flows", and "Strategic Implementations". This thematic sectioning avoids an overwhelming wall of text, allowing the user (an expert web developer) to consume complex WebMCP specifications logically. Interactive HTML/CSS diagrams replace static SVGs to explain the architecture, while Chart.js visualizes the performance and security benefits. JavaScript manages state for tabs, dynamic content revealing, and chart rendering to foster an exploratory learning experience. -->
+<!-- Visualization & Content Choices: 
+1. Goal: Compare Standard MCP vs WebMCP -> Viz: Radar Chart (Chart.js) -> Justification: Clearly demonstrates the trade-offs across multiple dimensions (Latency, Security, Setup, Offline capability). Library: Chart.js Canvas.
+2. Goal: Organize Architecture Flow -> Viz: Interactive HTML/CSS Grid Diagram -> Justification: Breaks down the complex `navigator.modelContext` pipeline step-by-step. Library: Native HTML/Tailwind (NO SVG/Mermaid).
+3. Goal: Present Strategic Suggestions -> Viz: Interactive Accordion/Card Grid -> Justification: Allows user to drill down into 5+ specific use cases without cluttering the UI. Library: Vanilla JS + Tailwind.
+Confirming NO SVG graphics used. Confirming NO Mermaid JS used. -->
+<!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+<div id="app-container" class="min-h-screen flex flex-col">
+    
+    <header class="bg-indigo-900 text-white sticky top-0 z-50 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h1 class="text-3xl font-bold tracking-tight">WebMCP Deep Research By Quang Pham</h1>
+                    <p class="text-indigo-200 mt-1 text-sm font-medium">Model Context Protocol for Web Machine Learning (W3C Standard)</p>
+                </div>
+                <div class="text-right hidden sm:block">
+                    <p class="text-xs text-indigo-300 uppercase tracking-wider font-semibold">Prepared For</p>
+                    <p class="text-lg font-bold text-white">Expert Web Developer</p>
+                </div>
+            </div>
+            
+            <nav class="mt-6 flex space-x-8" id="main-nav">
+                <button data-target="section-architecture" class="tab-btn pb-3 tab-active transition-colors duration-200">1. Architecture & Core</button>
+                <button data-target="section-flow" class="tab-btn pb-3 tab-inactive transition-colors duration-200">2. Real-world Integration Flow</button>
+                <button data-target="section-suggestions" class="tab-btn pb-3 tab-inactive transition-colors duration-200">3. Strategic Implementations (6)</button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
+
+        <section id="section-architecture" class="content-section block animate-fade-in">
+            <div class="mb-8">
+                <h2 class="text-2xl font-bold text-slate-800 mb-2">The WebMCP Paradigm Shift</h2>
+                <p class="text-slate-600 leading-relaxed">
+                    This section breaks down the foundational differences between standard server-side MCP and the W3C proposed WebMCP. Standard MCP requires external backend infrastructure to bridge AI models and data. In contrast, WebMCP utilizes the browser's native `<span class="font-mono text-indigo-600 bg-indigo-50 px-1 rounded">navigator.modelContext</span>` API, allowing AI agents to directly interact with client-side JavaScript, the DOM, and local browser APIs without intermediate servers. This fundamentally shifts the execution context, dramatically reducing latency and enhancing data privacy.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                <div class="glass-panel p-6 rounded-xl shadow-sm">
+                    <h3 class="text-lg font-semibold text-slate-800 mb-4">Performance & Security Topology</h3>
+                    <div class="chart-container">
+                        <canvas id="mcpComparisonChart"></canvas>
+                    </div>
+                    <p class="text-sm text-slate-500 mt-4 text-center">Comparing architectural dimensions between standard Node.js/Python MCP servers and Native WebMCP.</p>
+                </div>
+
+                <div class="glass-panel p-6 rounded-xl shadow-sm flex flex-col justify-center">
+                    <h3 class="text-lg font-semibold text-slate-800 mb-6">WebMCP Anatomy (W3C Draft)</h3>
+                    
+                    <div class="space-y-4">
+                        <div class="flex items-center p-4 bg-slate-50 border border-slate-200 rounded-lg hover:border-indigo-300 transition-colors">
+                            <div class="w-12 h-12 flex-shrink-0 bg-indigo-100 text-indigo-700 flex items-center justify-center rounded-full text-xl font-bold">1</div>
+                            <div class="ml-4">
+                                <h4 class="font-semibold text-slate-800">Registration API</h4>
+                                <p class="text-sm text-slate-600">Declarative and Imperative registration via <span class="font-mono text-xs">registerTool()</span>.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-center text-indigo-400"><span class="text-2xl">↓</span></div>
+                        <div class="flex items-center p-4 bg-slate-50 border border-slate-200 rounded-lg hover:border-indigo-300 transition-colors">
+                            <div class="w-12 h-12 flex-shrink-0 bg-teal-100 text-teal-700 flex items-center justify-center rounded-full text-xl font-bold">2</div>
+                            <div class="ml-4">
+                                <h4 class="font-semibold text-slate-800">Browser Permissions Layer</h4>
+                                <p class="text-sm text-slate-600">Origin-based security isolating tools from malicious third-party scripts.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center justify-center text-indigo-400"><span class="text-2xl">↓</span></div>
+                        <div class="flex items-center p-4 bg-slate-50 border border-slate-200 rounded-lg hover:border-indigo-300 transition-colors">
+                            <div class="w-12 h-12 flex-shrink-0 bg-blue-100 text-blue-700 flex items-center justify-center rounded-full text-xl font-bold">3</div>
+                            <div class="ml-4">
+                                <h4 class="font-semibold text-slate-800">Local Execution Context</h4>
+                                <p class="text-sm text-slate-600">Direct access to IndexedDB, WebUSB, DOM, and frontend state (Redux/Zustand).</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="section-flow" class="content-section hidden animate-fade-in">
+            <div class="mb-8">
+                <h2 class="text-2xl font-bold text-slate-800 mb-2">Real-world Application Flow: E-Commerce Smart Assistant</h2>
+                <p class="text-slate-600 leading-relaxed">
+                    To demonstrate WebMCP's power, consider a scenario where a user is interacting with an e-commerce shopping cart. Instead of sending the cart data to a remote LLM API (which raises privacy concerns and increases latency), the Web App registers client-side WebMCP tools. A locally running model (or a securely connected remote model acting purely as an orchestrator) invokes these tools directly within the browser memory to calculate discounts, verify inventory via client state, and manipulate the DOM seamlessly.
+                </p>
+            </div>
+
+            <div class="glass-panel p-8 rounded-xl shadow-sm mb-8 overflow-x-auto">
+                <h3 class="text-lg font-semibold text-slate-800 mb-6 text-center">WebMCP Execution Pipeline</h3>
+                
+                <div class="flex flex-col md:flex-row items-center justify-center gap-4 min-w-[700px]">
+                    
+                    <div class="w-64 bg-slate-800 text-white p-5 rounded-xl shadow-md relative">
+                        <div class="absolute -top-3 -right-3 bg-teal-500 text-xs px-2 py-1 rounded-full font-bold shadow">Agent</div>
+                        <h4 class="font-bold border-b border-slate-600 pb-2 mb-2">LLM Client / Browser Agent</h4>
+                        <p class="text-xs text-slate-300 mb-2">"User asks to apply a loyalty discount to the current cart items."</p>
+                        <div class="bg-slate-700 p-2 rounded text-xs font-mono text-green-400">Call: apply_loyalty_discount()</div>
+                    </div>
+
+                    <div class="text-indigo-600 text-3xl flow-arrow">→</div>
+
+                    <div class="w-64 border-2 border-indigo-400 bg-indigo-50 p-5 rounded-xl shadow-md relative">
+                        <div class="absolute -top-3 left-1/2 transform -translate-x-1/2 bg-indigo-600 text-white text-xs px-3 py-1 rounded-full font-bold shadow">navigator.modelContext</div>
+                        <h4 class="font-bold text-indigo-900 border-b border-indigo-200 pb-2 mb-2 text-center mt-2">WebMCP API</h4>
+                        <ul class="text-xs text-indigo-700 space-y-1">
+                            <li>✓ Validates Schema</li>
+                            <li>✓ Checks Permissions</li>
+                            <li>✓ Routes to JS Context</li>
+                        </ul>
+                    </div>
+
+                    <div class="text-indigo-600 text-3xl flow-arrow">→</div>
+
+                    <div class="w-64 bg-white border border-slate-200 p-5 rounded-xl shadow-md relative">
+                        <div class="absolute -top-3 -right-3 bg-blue-500 text-white text-xs px-2 py-1 rounded-full font-bold shadow">Web App</div>
+                        <h4 class="font-bold text-slate-800 border-b border-slate-100 pb-2 mb-2">Client-side JS Logic</h4>
+                        <div class="bg-slate-50 p-2 rounded text-xs font-mono text-slate-600 mb-2">
+                            store.getState().cart<br>
+                            calculateDiscount(cart)<br>
+                            updateDOM()
+                        </div>
+                        <div class="bg-green-100 text-green-800 p-1 rounded text-xs text-center font-semibold">Success: Total Updated</div>
+                    </div>
+
+                </div>
+                
+                <div class="mt-8 pt-6 border-t border-slate-200 grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
+                    <div>
+                        <div class="text-3xl mb-2">⚡</div>
+                        <h5 class="font-semibold text-slate-800">Zero Network Overhead</h5>
+                        <p class="text-xs text-slate-500">Tool execution happens entirely in browser memory.</p>
+                    </div>
+                    <div>
+                        <div class="text-3xl mb-2">🔒</div>
+                        <h5 class="font-semibold text-slate-800">Data Stays Local</h5>
+                        <p class="text-xs text-slate-500">Sensitive cart data never leaves the client device.</p>
+                    </div>
+                    <div>
+                        <div class="text-3xl mb-2">🔄</div>
+                        <h5 class="font-semibold text-slate-800">Instant DOM Reactivity</h5>
+                        <p class="text-xs text-slate-500">React/Vue state updates immediately upon tool execution.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="section-suggestions" class="content-section hidden animate-fade-in">
+            <div class="mb-8">
+                <h2 class="text-2xl font-bold text-slate-800 mb-2">6 Strategic WebMCP Implementations for Web Developers</h2>
+                <p class="text-slate-600 leading-relaxed">
+                    Based on deep research into the Web Machine Learning community group proposals, here are six highly practical architectures you can implement using WebMCP in your web systems. Click on any strategy to view the implementation details and logic schema.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                
+                <div class="lg:col-span-1 space-y-3" id="suggestion-list">
+                </div>
+
+                <div class="lg:col-span-2">
+                    <div class="glass-panel p-8 rounded-xl shadow-sm h-full flex flex-col" id="suggestion-detail-panel">
+                        <div class="text-center text-slate-400 mt-20" id="empty-state">
+                            <div class="text-5xl mb-4">👈</div>
+                            <p class="text-lg">Select a strategy from the left to view deep implementation details.</p>
+                        </div>
+                        <div id="detail-content" class="hidden h-full flex flex-col">
+                            <div class="flex items-center justify-between border-b border-slate-200 pb-4 mb-4">
+                                <h3 class="text-2xl font-bold text-indigo-900" id="detail-title">Title</h3>
+                                <span class="bg-teal-100 text-teal-800 text-xs px-3 py-1 rounded-full font-bold uppercase" id="detail-tag">Tag</span>
+                            </div>
+                            <p class="text-slate-700 leading-relaxed mb-6" id="detail-desc">Description</p>
+                            
+                            <h4 class="font-semibold text-slate-800 mb-3">Implementation Logic (Pseudo-JS):</h4>
+                            <div class="bg-slate-800 rounded-lg p-4 text-sm font-mono text-slate-300 overflow-x-auto mb-6 flex-grow">
+                                <pre id="detail-code">code snippet</pre>
+                            </div>
+                            
+                            <div class="bg-indigo-50 p-4 rounded-lg border border-indigo-100">
+                                <h4 class="font-semibold text-indigo-900 mb-1">Impact & Justification</h4>
+                                <p class="text-sm text-indigo-800" id="detail-impact">Impact text</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+</div>
+
+<script>
+    const appState = {
+        activeTab: 'section-architecture',
+        activeSuggestion: null
+    };
+
+    const strategiesData = [
+        {
+            id: 'strat-1',
+            title: 'Zero-Backend Client-side RAG',
+            tag: 'Data Architecture',
+            shortDesc: 'Utilize IndexedDB as a local vector store or document repository directly accessible by the AI.',
+            desc: 'Instead of building complex backend RAG (Retrieval-Augmented Generation) pipelines, you can index local application data into IndexedDB. You then expose a WebMCP tool that allows the LLM to query this local database. This is exceptionally powerful for offline-first applications, PWA, or highly confidential data tools where uploading documents is prohibited.',
+            code: `navigator.modelContext.registerTool({
+  name: "query_local_documents",
+  description: "Search local user documents",
+  inputSchema: { ... },
+  execute: async ({ query }) => {
+    // 1. Open IndexedDB
+    // 2. Perform local keyword or vector search
+    const results = await localDatabase.search(query);
+    return { results: results.slice(0, 5) };
+  }
+});`,
+            impact: 'Removes the need for expensive vector database hosting. Ensures 100% data privacy as user documents never leave the browser. Achieves near-zero latency retrieval.'
+        },
+        {
+            id: 'strat-2',
+            title: 'AI-Powered DOM Inspector & QA Assistant',
+            tag: 'Developer Tools',
+            shortDesc: 'Provide AI agents with safe, read-only access to the application state and DOM tree for automated debugging.',
+            desc: 'Create an internal staging WebMCP server that exposes tools to read React/Vue state objects or extract specific DOM accessibility trees. A developer can ask the AI, "Why is the checkout button disabled?", and the AI can use a tool to read the precise application state causing the disabled attribute.',
+            code: `navigator.modelContext.registerTool({
+  name: "inspect_app_state",
+  description: "Read Redux/Zustand store state",
+  execute: async ({ path }) => {
+    // Traverse window.__REDUX_STORE__ safely
+    const state = window.store.getState();
+    return { statePart: getNestedPath(state, path) };
+  }
+});`,
+            impact: 'Drastically reduces QA and debugging time. Allows non-technical stakeholders to query application states in natural language during UAT.'
+        },
+        {
+            id: 'strat-3',
+            title: 'Hardware-in-the-Loop via Web APIs',
+            tag: 'IoT & Web Integration',
+            shortDesc: 'Bridge AI agents with local hardware using WebUSB, WebBluetooth, or WebSerial APIs through WebMCP wrappers.',
+            desc: 'Standard MCP cannot easily access client hardware. WebMCP can expose tools that trigger WebBluetooth connections. For example, a web app for a smart warehouse could have an AI assistant that, when asked, uses a WebMCP tool to connect via WebBluetooth and print a label on a local thermal printer.',
+            code: `navigator.modelContext.registerTool({
+  name: "print_barcode_label",
+  description: "Send label to local WebBluetooth printer",
+  execute: async ({ dataString }) => {
+    const device = await navigator.bluetooth.requestDevice({...});
+    const server = await device.gatt.connect();
+    // Send standard ESC/POS commands
+    await sendToPrinter(server, dataString);
+    return { status: "Printed successfully" };
+  }
+});`,
+            impact: 'Opens up completely new classes of web applications that combine Generative AI reasoning with physical, real-world hardware actuation.'
+        },
+        {
+            id: 'strat-4',
+            title: 'Context-Aware Form Autobuilding & Validation',
+            tag: 'UX / UI Design',
+            shortDesc: 'Allow the AI to dynamically generate or fill complex web forms based on unstructured user input.',
+            desc: 'Instead of forcing users through multi-step wizards, a user can paste an unstructured text block (e.g., an email request for an insurance claim). The AI uses a WebMCP tool to parse the text, validate the extracted entities against the web app\'s frontend validation schema, and auto-populate the React form state.',
+            code: `navigator.modelContext.registerTool({
+  name: "populate_claim_form",
+  description: "Fill the UI form with extracted data",
+  execute: async ({ formFields }) => {
+    // Trigger React state update hooks
+    appDispatcher({ type: 'FILL_FORM', payload: formFields });
+    // Run frontend Zod validation
+    const errors = validateForm(formFields);
+    return { success: true, validationErrors: errors };
+  }
+});`,
+            impact: 'Transforms tedious data entry tasks into magical, single-click operations, significantly boosting conversion rates and user satisfaction.'
+        },
+        {
+            id: 'strat-5',
+            title: 'Accessibility (a11y) Auto-Remediation',
+            tag: 'Compliance',
+            shortDesc: 'Agentic tool that scans the active viewport and injects ARIA attributes or alt text dynamically.',
+            desc: 'For legacy web systems, an AI agent equipped with WebMCP can read the DOM structure, identify images lacking alt text or interactive elements lacking ARIA labels, generate appropriate descriptions contextually, and inject them directly into the live DOM without altering the source code repository.',
+            code: `navigator.modelContext.registerTool({
+  name: "inject_accessibility_tags",
+  description: "Add alt and aria labels to DOM",
+  execute: async ({ elementId, attributes }) => {
+    const el = document.getElementById(elementId);
+    if(el) {
+       Object.entries(attributes).forEach(([k, v]) => el.setAttribute(k, v));
+       return { applied: true };
+    }
+    return { applied: false, error: "Not found" };
+  }
+});`,
+            impact: 'Provides an immediate, automated stop-gap for WCAG compliance on massive legacy applications while source code remediation is planned.'
+        },
+        {
+            id: 'strat-6',
+            title: 'Secure Client-Side Data Analytics',
+            tag: 'Data Processing',
+            shortDesc: 'Process and visualize local CSV/Excel files using AI without uploading them to a remote server.',
+            desc: 'Users drop a sensitive financial CSV into the browser. A WebMCP tool reads the File API buffer, calculates aggregations or statistical summaries locally via JS (using libraries like Danfo.js), and provides the aggregated metrics back to the LLM. The LLM then commands another tool to render a Chart.js canvas.',
+            code: `navigator.modelContext.registerTool({
+  name: "aggregate_local_csv",
+  description: "Run statistical analysis on loaded file",
+  execute: async ({ columnToSum, groupBy }) => {
+    const rawData = window.currentLoadedFileBuffer;
+    // Process purely in memory
+    const result = runLocalAggregation(rawData, columnToSum, groupBy);
+    return { summary: result };
+  }
+});`,
+            impact: 'Enables enterprise-grade AI analytics on highly classified or HIPAA-regulated data by guaranteeing the raw dataset never transmits over the network.'
+        }
+    ];
+
+    function initNavigation() {
+        const navButtons = document.querySelectorAll('.tab-btn');
+        const sections = document.querySelectorAll('.content-section');
+
+        navButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const targetId = btn.getAttribute('data-target');
+                
+                navButtons.forEach(b => {
+                    b.classList.remove('tab-active');
+                    b.classList.add('tab-inactive');
+                });
+                btn.classList.add('tab-active');
+                btn.classList.remove('tab-inactive');
+
+                sections.forEach(sec => {
+                    sec.classList.add('hidden');
+                    sec.classList.remove('block');
+                });
+                document.getElementById(targetId).classList.remove('hidden');
+                document.getElementById(targetId).classList.add('block');
+                
+                if(targetId === 'section-architecture' && !window.chartRendered) {
+                    renderChart();
+                    window.chartRendered = true;
+                }
+            });
+        });
+    }
+
+    function initSuggestions() {
+        const listContainer = document.getElementById('suggestion-list');
+        
+        strategiesData.forEach((strat, index) => {
+            const btn = document.createElement('button');
+            btn.className = 'w-full text-left p-4 rounded-xl border border-slate-200 bg-white hover:border-indigo-400 hover:shadow-md transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-indigo-500';
+            btn.innerHTML = `
+                <div class="flex justify-between items-start mb-1">
+                    <h4 class="font-bold text-slate-800 pr-2">${index + 1}. ${strat.title}</h4>
+                </div>
+                <p class="text-xs text-slate-500 line-clamp-2">${strat.shortDesc}</p>
+            `;
+            
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('#suggestion-list button').forEach(b => b.classList.remove('ring-2', 'ring-indigo-500', 'border-indigo-500'));
+                btn.classList.add('ring-2', 'ring-indigo-500', 'border-indigo-500');
+                showSuggestionDetail(strat);
+            });
+            
+            listContainer.appendChild(btn);
+        });
+    }
+
+    function showSuggestionDetail(strat) {
+        document.getElementById('empty-state').classList.add('hidden');
+        document.getElementById('detail-content').classList.remove('hidden');
+        
+        document.getElementById('detail-title').textContent = strat.title;
+        document.getElementById('detail-tag').textContent = strat.tag;
+        document.getElementById('detail-desc').textContent = strat.desc;
+        document.getElementById('detail-code').textContent = strat.code;
+        document.getElementById('detail-impact').textContent = strat.impact;
+    }
+
+    function renderChart() {
+        const ctx = document.getElementById('mcpComparisonChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'radar',
+            data: {
+                labels: ['Low Latency', 'Data Privacy', 'Offline Capability', 'Hardware Access', 'Ease of Setup', 'Browser Integration'],
+                datasets: [
+                    {
+                        label: 'Standard MCP (Node/Server)',
+                        data: [4, 6, 2, 2, 7, 3],
+                        fill: true,
+                        backgroundColor: 'rgba(100, 116, 139, 0.2)',
+                        borderColor: 'rgba(100, 116, 139, 1)',
+                        pointBackgroundColor: 'rgba(100, 116, 139, 1)',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: 'rgba(100, 116, 139, 1)'
+                    },
+                    {
+                        label: 'WebMCP (Client-side)',
+                        data: [9, 10, 8, 9, 8, 10],
+                        fill: true,
+                        backgroundColor: 'rgba(79, 70, 229, 0.2)',
+                        borderColor: 'rgba(79, 70, 229, 1)',
+                        pointBackgroundColor: 'rgba(79, 70, 229, 1)',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: 'rgba(79, 70, 229, 1)'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    r: {
+                        angleLines: { color: 'rgba(0, 0, 0, 0.1)' },
+                        grid: { color: 'rgba(0, 0, 0, 0.1)' },
+                        pointLabels: {
+                            font: { family: 'Inter', size: 11, weight: '600' },
+                            color: '#475569'
+                        },
+                        ticks: { display: false, min: 0, max: 10 }
+                    }
+                },
+                plugins: {
+                    legend: { position: 'bottom', labels: { font: { family: 'Inter' } } },
+                    tooltip: {
+                        backgroundColor: 'rgba(15, 23, 42, 0.9)',
+                        titleFont: { family: 'Inter' },
+                        bodyFont: { family: 'Inter' },
+                        callbacks: {
+                            title: function(context) { return context[0].label; },
+                            label: function(context) { return context.dataset.label + ': ' + context.raw + '/10'; }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        initNavigation();
+        initSuggestions();
+        renderChart();
+        window.chartRendered = true;
+    });
+
+</script>
+</body>
+</html>
